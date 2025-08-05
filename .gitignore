@@ -32,3 +32,4 @@ venv/
 templates_backup.json
 users.json
 secrets.toml
+.streamlit/

@@ -133,31 +133,31 @@ def process_migration(uploaded_file, template_config, template_name):
         'warnings': []
     }
 
-    for client_col in client_data.columns:
+    for template_col in template.columns:
         try:
-            exact_match = [t_col for t_col in template.columns
-                           if str(client_col).strip().lower() == str(t_col).strip().lower()]
+            exact_match = [c_col for c_col in client_data.columns
+                           if str(c_col).strip().lower() == str(template_col).strip().lower()]
 
             if exact_match:
-                mapping[client_col] = exact_match[0]
+                mapping[template_col] = exact_match[0]
                 stats['exact_matches'] += 1
             else:
                 matches = get_close_matches(
-                    str(client_col).strip(),
+                    str(template_col).strip(),
                     [str(col).strip() for col in template.columns],
                     n=1,
                     cutoff=0.6
                 )
                 if matches:
-                    mapping[client_col] = matches[0]
+                    mapping[template_col] = matches[0]
                     stats['fuzzy_matches'] += 1
-                    stats['warnings'].append(f"Fuzzy-Match: {client_col} → {matches[0]}")
+                    stats['warnings'].append(f"Fuzzy-Match: {template_col} → {matches[0]}")
                 else:
-                    mapping[client_col] = None
+                    mapping[template_col] = None
                     stats['no_matches'] += 1
         except Exception as e:
-            stats['warnings'].append(f"Fehler beim Mapping {client_col}: {str(e)}")
-            mapping[client_col] = None
+            stats['warnings'].append(f"Fehler beim Mapping {template_col}: {str(e)}")
+            mapping[template_col] = None
 
     # Statistik anzeigen
     cols = st.columns(3)
@@ -165,18 +165,20 @@ def process_migration(uploaded_file, template_config, template_name):
     cols[1].metric("Fuzzy Matches", stats['fuzzy_matches'])
     cols[2].metric("Nicht zugeordnet", stats['no_matches'])
 
+    client_columns = list(client_data.columns)
+
     # Manuelle Anpassung
     with st.expander("🔧 Zuordnung anpassen", expanded=True):
-        for client_col, template_col in mapping.items():
-            options = ["-- Nicht zugeordnet --"] + list(template.columns)
-            current_index = options.index(template_col) if template_col in options else 0
+        for  template_col, client_col, in list(mapping.items()):
+            options = ["-- Nicht zugeordnet --"] + list(client_data.columns)
+            current_index = options.index(client_col) if client_col in options else 0
             new_mapping = st.selectbox(
-                f"**{client_col}** →",
+                f"**{template_col}** →",
                 options,
                 index=current_index,
-                key=f"map_{client_col}"
+                key=f"map_{template_col}"
             )
-            mapping[client_col] = new_mapping if new_mapping != "-- Nicht zugeordnet --" else None
+            mapping[template_col] = new_mapping if new_mapping != "-- Nicht zugeordnet --" else None
 
     # Pflichtfelder überprüfen
     st.subheader("🔍 Validierung")
@@ -195,11 +197,11 @@ def process_migration(uploaded_file, template_config, template_name):
     result = pd.DataFrame(columns=template.columns)
     unmapped_data = pd.DataFrame()
 
-    for client_col, template_col in mapping.items():
-        if template_col:
+    for  template_col, client_col, in mapping.items():
+        if client_col:
             result[template_col] = client_data[client_col]
         else:
-            unmapped_data[client_col] = client_data[client_col]
+            unmapped_data[template_col] = None
 
     # Vorschau
     st.subheader("👀 Vorschau")
@@ -265,4 +267,3 @@ def process_migration(uploaded_file, template_config, template_name):
 # Startpunkt
 if __name__ == "__main__":
     main()
-

@@ -20,12 +20,12 @@ def load_admins_from_secrets():
 def validate_user(username, password):
     password_hash = hash_password(password)
 
-    # Prioritate: admini din secrets.toml
+    # Priorität: Admins aus secrets.toml
     admin_users = load_admins_from_secrets()
     if username in admin_users and admin_users[username] == password_hash:
         return True
 
-    # Altfel, caută în users.json
+    # Andernfalls suchen  in users.json
     users = load_users()
     if username in users:
         return users[username]["password"] == password_hash
@@ -33,7 +33,7 @@ def validate_user(username, password):
     return False
 
 def get_user_role(username):
-    # Admini din secrets au întotdeauna rolul "admin"
+    # Admins aus den Secrets haben immer die Rolle „admin“
     if username in load_admins_from_secrets():
         return "admin"
     users = load_users()
