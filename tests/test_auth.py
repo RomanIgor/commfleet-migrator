@@ -28,7 +28,7 @@ def test_admin_from_secrets(monkeypatch):
     # Mock st.secrets
     fake_secrets = {
         "admin_users": {
-            "admin": "e51c6f420410b0ed7470756db353c17c128ef4e3d6a03267429f144fbcf9de0a"
+            "admin": "5eb2ce291c7d227dd684ec83f9ddc05776e2fe9a0c4e62927b4592383e66fb28"
         }
     }
     monkeypatch.setattr(st, "secrets", fake_secrets)
