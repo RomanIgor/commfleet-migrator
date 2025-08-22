@@ -15,7 +15,15 @@ def load_users():
         return json.load(f)
 
 def load_admins_from_secrets():
-    return st.secrets.get("admin_users", {})
+    try:
+        secrets_obj = st.secrets
+        # Support dict-like monkeypatched secrets in tests
+        if isinstance(secrets_obj, dict):
+            return secrets_obj.get("admin_users", {})
+        # Fall back to Mapping.get, may raise if no secrets file; catch above
+        return secrets_obj.get("admin_users", {})
+    except Exception:
+        return {}
 
 def validate_user(username, password):
     password_hash = hash_password(password)
